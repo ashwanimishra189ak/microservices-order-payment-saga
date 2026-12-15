@@ -71,7 +71,7 @@ pipeline {
 
         stage('Build & Compile') {
             steps {
-                runMvn('-T 1C clean test-compile')
+                runMvn('clean test-compile')
             }
         }
 
