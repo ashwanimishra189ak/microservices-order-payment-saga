@@ -1,5 +1,15 @@
 # Microservices Order & Payment System
 
+<p align="left">
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.1.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 4.1.0" />
+  <img src="https://img.shields.io/badge/Apache%20Kafka-3.9%20KRaft-231F20?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Apache Kafka" />
+  <img src="https://img.shields.io/badge/MySQL-8.4-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL 8.4" />
+  <img src="https://img.shields.io/badge/JaCoCo-91.7%25%20Line%20Coverage-10B981?style=for-the-badge" alt="JaCoCo Coverage" />
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose" />
+  <img src="https://img.shields.io/badge/Jenkins-CI%2FCD-D24939?style=for-the-badge&logo=jenkins&logoColor=white" alt="Jenkins CI" />
+</p>
+
 Event-driven Spring Boot microservices platform implementing the **Orchestration-based Saga Pattern**, **Idempotent Kafka Consumers**, and **Compensating Rollbacks** across **Apache Kafka** and **MySQL 8**, with **JUnit 5** + **`@EmbeddedKafka`** integration testing, **JaCoCo** code coverage, **Docker Compose**, and a declarative **Jenkins CI** pipeline.
 
 ---
@@ -14,6 +24,20 @@ The system coordinates distributed order fulfillment across three isolated Sprin
 | `inventory-service` | `8082` | `inventory_db` | Manages product stock with pessimistic locking, reserves inventory for orders, and releases stock during Saga compensation. |
 | `payment-service` | `8083` | `payments_db` | Manages customer account wallets, processes debits, and issues compensating refunds on cancellations. |
 | `common-events` | — | — | Shared Kafka topic constants (`KafkaTopics`), immutable Saga command/event records, and Jackson 3 JSON codec (`EventJsonCodec`). |
+
+### System Topology
+
+```mermaid
+flowchart LR
+    Client["REST Client / curl"] -->|"POST /api/orders (Idempotency-Key)"| Order["order-service (:8081)"]
+    Order <-->|"JDBC"| OrdersDB[("MySQL 8: orders_db")]
+    Order <-->|"inventory-commands / inventory-events\npayment-commands / payment-events"| Kafka["Apache Kafka 3.9 (KRaft)"]
+    Kafka <--> Inv["inventory-service (:8082)"]
+    Kafka <--> Pay["payment-service (:8083)"]
+    Inv <-->|"PESSIMISTIC_WRITE"| InvDB[("MySQL 8: inventory_db")]
+    Pay <-->|"PESSIMISTIC_WRITE"| PayDB[("MySQL 8: payments_db")]
+    CI["Jenkins CI (Jenkinsfile)"] -.->|"mvn test + 80% JaCoCo Gate"| Order
+```
 
 ### Saga Sequence Diagram (Happy Path & Compensating Rollback)
 

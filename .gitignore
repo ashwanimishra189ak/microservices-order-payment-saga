@@ -19,6 +19,19 @@ target/
 # Extension / upgrade agent runtime files
 .github/modernize/
 
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+*.h2.db
+
 # Logs, JVM crash dumps, and OS files
 *.log
 hs_err_pid*
